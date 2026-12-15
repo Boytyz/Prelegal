@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* The agreement preview: a sheet of paper set in a serif face, like the PDF. */
+.nda-paper {
+  @apply mx-auto max-w-[52rem] bg-white px-8 py-10 font-serif text-[0.95rem] leading-relaxed text-slate-900 shadow-sm ring-1 ring-slate-200 sm:px-14 sm:py-14;
+}
+
+/* A value the user entered on the Cover Page. */
+.nda-field {
+  @apply rounded-sm bg-sky-50 px-0.5 font-semibold whitespace-pre-line;
+}
+
+/* A Cover Page value that has not been filled in yet. */
+.nda-field-missing {
+  @apply rounded-sm bg-amber-100 px-0.5 text-amber-900 italic;
+}
+
+/* A defined term in the Standard Terms that refers back to the Cover Page. */
+.nda-term {
+  @apply rounded-sm bg-sky-50 px-0.5 font-semibold text-sky-900;
+}
+
+a.nda-term {
+  @apply underline decoration-sky-300 decoration-dotted underline-offset-2;
+}
+
+/* The current Cover Page value, shown while the term before it is hovered or focused. */
+.nda-tooltip {
+  @apply absolute top-full left-0 z-10 mt-1 hidden w-max max-w-xs rounded-md bg-slate-900 px-2.5 py-1.5 font-sans text-xs leading-snug font-normal text-white shadow-lg;
+}
+
+a.nda-term:hover + .nda-tooltip,
+a.nda-term:focus-visible + .nda-tooltip {
+  @apply block;
+}
