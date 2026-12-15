@@ -13,6 +13,9 @@ One Docker container runs everything, at http://localhost:8000.
   rewrites, or request-time rendering.
 - `backend/`: a uv project with FastAPI (`app/main.py`). API routes live under `/api`; everything
   else is served from `frontend/out/`.
+- AI assistant: `backend/app/chat.py`. `POST /api/chat` receives the conversation and the current
+  values of the agreement, and returns the next message with the values to set (structured
+  output). The backend keeps no conversation state; the frontend (`NdaChat`) holds it.
 - Database: SQLite, in `app/database.py`. It is temporary: the file is deleted and recreated from
   `SCHEMA` each time the server starts.
 - `templates/` and `catalog.json`: the legal agreement templates and their index. The frontend
@@ -28,7 +31,7 @@ scripts/stop.sh                # or scripts\stop.ps1
 
 cd frontend && npm run dev     # frontend alone, http://localhost:3000
 cd frontend && npm test && npm run lint
-cd backend && uv run uvicorn app.main:app --reload
+cd backend && uv run --env-file ../.env uvicorn app.main:app --reload
 cd backend && uv run pytest
 ```
 
@@ -38,6 +41,16 @@ cd backend && uv run pytest
   ones, and its documentation is in `frontend/node_modules/next/dist/docs/`.
 - Static export does not support `cacheComponents` or `partialPrefetching`; keep them off.
 - Use `httpx2`, not `httpx`, for the FastAPI test client.
-- LLM calls go through the `cerebras` skill in `.claude/skills/`. It expects `OPENROUTER_API_KEY` in
-  `.env`, which is never committed.
+- LLM calls go through LiteLLM and OpenRouter, as in the `cerebras` skill in `.claude/skills/`, but
+  with the free model `nvidia/nemotron-3.5-super-vl:free` and no Cerebras provider: the OpenRouter
+  account has no credits, and the skill's `openai/gpt-oss-120b` then fails with a 402 error. Free
+  models are slower (about 15 seconds an answer), rate limited, and can be withdrawn; the list is
+  at https://openrouter.ai/api/v1/models (price 0). The model is the `MODEL` constant in
+  `backend/app/chat.py`.
+- `OPENROUTER_API_KEY` comes from `.env`, which is never committed; the start scripts pass it to
+  the container.
+- Tests never call the real model: they replace `app.chat.completion` (backend) or `fetch`
+  (frontend).
+- JSON exchanged with the frontend uses its camelCase field names; backend models inherit from
+  `ApiModel` for that.
 - The Standard Terms of a template must be reproduced word for word, as Common Paper requires.

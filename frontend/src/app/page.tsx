@@ -10,7 +10,7 @@ export default function Home() {
       <header className="border-b border-slate-200 bg-white px-6 py-4">
         <h1 className="text-xl font-semibold text-slate-900">Mutual NDA Creator</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Enter the key information to complete a{" "}
+          Chat with the assistant to complete a{" "}
           <a
             href="https://commonpaper.com/standards/mutual-nda/1.0"
             target="_blank"
