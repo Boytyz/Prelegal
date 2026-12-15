@@ -1,0 +1,96 @@
+LICENSE NOTICE FOR THIS DIRECTORY
+=================================
+
+Everything in this directory ("templates/") is licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+  License summary:  https://creativecommons.org/licenses/by/4.0/
+  Full legal code:  https://creativecommons.org/licenses/by/4.0/legalcode
+
+This license applies to this directory only. The rest of the Prelegal
+project is covered by the LICENSE file in the repository root.
+
+
+Attribution
+-----------
+
+The markdown files in this directory are standard legal agreement templates
+created and published by Common Paper (https://commonpaper.com), which
+releases its agreements as free to use and modify under CC BY 4.0.
+
+Author: Common Paper
+Source: https://github.com/CommonPaper
+
+Under CC BY 4.0 you are free to share and adapt this material for any
+purpose, including commercially, provided that you give appropriate credit
+to Common Paper, provide a link to the license, and indicate if changes
+were made. You may not suggest that Common Paper endorses you or your use.
+
+
+Sources
+-------
+
+Each file was copied from the "main" branch of the Common Paper repository
+listed below, at the commit shown, on 2026-12-15.
+
+  Mutual-NDA.md
+  Mutual-NDA-coverpage.md
+      https://github.com/CommonPaper/Mutual-NDA
+      commit 2a3068b6c0ab6015c440f541d5b215bc3ac2f4cb
+
+  CSA.md
+      https://github.com/CommonPaper/CSA
+      commit 3efceb01e3c8bfb7b302a5f34975aa2b084026a3
+
+  sla.md
+      https://github.com/CommonPaper/SLA
+      commit 5b0e6336f058a66c4976d70ecabf1f5fb9ef3af4
+
+  DPA.md
+      https://github.com/CommonPaper/DPA
+      commit 9f1c40d3fb0bb900397a919d058a9c0870f6b0f0
+
+  design-partner-agreement.md
+      https://github.com/CommonPaper/Design-Partner-Agreement
+      commit ea1129ec3599f33e90c32f0f03ee6d016d46ec55
+
+  psa.md
+      https://github.com/CommonPaper/PSA
+      commit 3fb650a72d229f6d6e6d64abebae5e83c6699535
+
+  Partnership-Agreement.md
+      https://github.com/CommonPaper/Partnership-Agreement
+      commit 6edeb5a285206893cfd0ac482267db44d90f317c
+
+  BAA.md
+      https://github.com/CommonPaper/BAA
+      commit 5f1fd992df1d0c78bf69997e1881e4107fa75695
+
+  Software-License-Agreement.md
+      https://github.com/CommonPaper/Software-License-Agreement
+      commit 8ea7de38148a8a0c235b7aaf31487028c2e519ca
+
+  Pilot-Agreement.md
+      https://github.com/CommonPaper/Pilot-Agreement
+      commit 5e7cdd4678cd9d6b3178872cce4a01d632f41f14
+
+  AI-Addendum.md
+      https://github.com/CommonPaper/AI-Addendum
+      commit 6d9b044df73a2477c177e5989fca7f8d27df9387
+
+
+Changes
+-------
+
+The text of the templates has not been changed. File names are those used
+upstream. Line endings may have been normalised by Git.
+
+Any future modification of these files must be recorded here, as required
+by the license.
+
+
+Disclaimer
+----------
+
+These templates are provided "as is", without warranties of any kind, and
+are not legal advice.

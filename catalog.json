@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Mutual Non-Disclosure Agreement (Cover Page)",
+    "description": "Cover page for the Common Paper Mutual NDA. Captures the deal-specific terms the parties fill in: purpose, effective date, MNDA term, term of confidentiality, governing law and jurisdiction, any modifications, and the signature block. It incorporates the Mutual NDA Standard Terms by reference.",
+    "filename": "Mutual-NDA-coverpage.md"
+  },
+  {
+    "name": "Mutual Non-Disclosure Agreement (Standard Terms)",
+    "description": "Standard terms of the Common Paper Mutual NDA (Version 1.0), under which each party may disclose confidential information to the other for a stated purpose. Covers use and protection of confidential information, exceptions, legally required disclosures, term and termination, return or destruction, and governing law. Used together with the Mutual NDA cover page.",
+    "filename": "Mutual-NDA.md"
+  },
+  {
+    "name": "Cloud Service Agreement",
+    "description": "Common Paper Cloud Service Agreement standard terms (Version 3.0) for selling and buying cloud software and SaaS products. Covers access and use of the service, restrictions, privacy and security, payment and taxes, term and termination, warranties, limitation of liability, indemnification, and confidentiality.",
+    "filename": "CSA.md"
+  },
+  {
+    "name": "Service Level Agreement",
+    "description": "Common Paper Service Level Agreement standard terms (Version 2.0), designed to be used with the Cloud Service Agreement. Sets out target uptime and how it is calculated, support response times, and the remedies (such as service credits) available when targets are missed.",
+    "filename": "sla.md"
+  },
+  {
+    "name": "Data Processing Agreement",
+    "description": "Common Paper Data Processing Agreement standard terms governing how a provider processes personal data on a customer's behalf. Covers processor and subprocessor relationships, processing instructions, restricted international transfers, security incident response, audits, cooperation, and deletion of customer personal data.",
+    "filename": "DPA.md"
+  },
+  {
+    "name": "Design Partner Agreement",
+    "description": "Common Paper Design Partner Agreement standard terms for giving an early customer access to a product in exchange for feedback while it is still being developed. Covers product access and the feedback program, fees and costs, term and termination, warranty disclaimers, confidentiality, and intellectual property.",
+    "filename": "design-partner-agreement.md"
+  },
+  {
+    "name": "Professional Services Agreement",
+    "description": "Common Paper Professional Services Agreement standard terms for a provider delivering services to a customer under statements of work. Covers performance of services, intellectual property in deliverables, privacy and security, payment and taxes, term and termination, warranties, limitation of liability, indemnification, insurance, and confidentiality.",
+    "filename": "psa.md"
+  },
+  {
+    "name": "Partnership Agreement",
+    "description": "Common Paper Partnership Agreement standard terms (Version 1.0) for two companies entering a business partnership. Covers each party's obligations, payment and taxes, trademark licensing, privacy, escalation procedure, term and termination, warranties, limitation of liability, indemnification, and confidentiality.",
+    "filename": "Partnership-Agreement.md"
+  },
+  {
+    "name": "Business Associate Agreement",
+    "description": "Common Paper Business Associate Agreement standard terms (Version 1.0) for HIPAA compliance when a provider handles protected health information (PHI) for a covered entity. Covers business associate and company obligations, permitted uses and disclosures of PHI, data rights and restrictions, breach notification, and term and termination.",
+    "filename": "BAA.md"
+  },
+  {
+    "name": "Software License Agreement",
+    "description": "Common Paper Software License Agreement standard terms (Version 1.1) for licensing software that the customer installs and runs on its own systems. Covers the license grant and permitted uses, restrictions, payment and taxes, term and termination, warranties, limitation of liability, indemnification, and confidentiality.",
+    "filename": "Software-License-Agreement.md"
+  },
+  {
+    "name": "Pilot Agreement",
+    "description": "Common Paper Pilot Agreement standard terms (Version 1.1), a short-term contract that lets a prospective customer trial or evaluate a product before committing to a full commercial agreement. Covers pilot access and license, term and termination, representations, warranty disclaimers, limitation of liability, and confidentiality.",
+    "filename": "Pilot-Agreement.md"
+  },
+  {
+    "name": "AI Addendum",
+    "description": "Common Paper AI Addendum standard terms (Version 1.0), which supplement a main agreement when the product includes AI services. Covers use of AI services and restrictions, ownership of input and output, model training, privacy, and AI-specific disclaimers.",
+    "filename": "AI-Addendum.md"
+  }
+]
