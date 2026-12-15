@@ -1,8 +1,8 @@
 # Prelegal frontend
 
 A [Next.js](https://nextjs.org) application. Its first feature is the **Mutual NDA Creator**: the
-user enters the key information of a Mutual Non-Disclosure Agreement in a form, sees the completed
-agreement update as they type, and downloads it as a PDF.
+user chats with an AI assistant about their Mutual Non-Disclosure Agreement, sees the completed
+agreement update as the assistant fills it in, and downloads it as a PDF.
 
 The agreement is the [Common Paper Mutual NDA](https://commonpaper.com/standards/mutual-nda/1.0),
 used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -29,19 +29,25 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 ## How it works
 
-The NDA Creator runs entirely in the browser: nothing the user types leaves their device. The app is
-built to static files, which the [backend](../README.md) serves in production.
+The app is built to static files, which the [backend](../README.md) serves in production. The chat
+sends the conversation and the current values of the agreement to the backend (`POST /api/chat`),
+which asks an AI model for the next message and the values to set. The agreement and its PDF are
+produced in the browser.
+
+With `npm run dev` alone there is no backend, so the assistant cannot answer; see the
+[main README](../README.md) to run both.
 
 ```text
-form values ──► buildNdaDocument() ──► NdaDocument ──┬─► NdaPreview  (HTML, on screen)
+chat values ──► buildNdaDocument() ──► NdaDocument ──┬─► NdaPreview  (HTML, on screen)
                        ▲                             └─► NdaPdf      (PDF, on download)
      templates/Mutual-NDA.md (Standard Terms)
 ```
 
-- **`src/lib/nda/`** holds the logic, with no React in it. `buildNdaDocument()` turns the form
-  values and the Standard Terms into an `NdaDocument`: a plain description of the agreement as
+- **`src/lib/nda/`** holds the logic, with no React in it. `applyNdaUpdate()` applies what the
+  assistant sets to the values of the agreement. `buildNdaDocument()` turns those values and the
+  Standard Terms into an `NdaDocument`: a plain description of the agreement as
   headings, paragraphs, options, clauses and a signature block.
-- **`src/components/nda/`** holds the form and the two renderings of that one document, so the
+- **`src/components/nda/`** holds the chat and the two renderings of that one document, so the
   preview and the PDF cannot drift apart. The PDF is produced with
   [`@react-pdf/renderer`](https://react-pdf.org), loaded only when a download is requested.
 - **The Cover Page** is filled in with the user's values. **The Standard Terms** are parsed from
@@ -54,4 +60,5 @@ form values ──► buildNdaDocument() ──► NdaDocument ──┬─► N
 - The PDF uses the standard PDF fonts, which cover Western European characters only. If the user
   types anything else (for example `Ł` or `株`), the download is disabled and the characters are
   listed, rather than producing a PDF with wrong glyphs. Embedding a Unicode font would lift this.
-- The form is not saved: reloading the page starts again from the defaults.
+- Nothing is saved: reloading the page starts the conversation and the agreement again.
+- The values can only be changed through the assistant; there is no form to edit them directly.

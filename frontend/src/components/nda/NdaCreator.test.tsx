@@ -1,11 +1,40 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { NdaUpdate } from "@/lib/nda/chat";
 import { standardTerms } from "@/lib/nda/test-fixtures";
 import { NdaCreator } from "./NdaCreator";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const NO_PARTY_CHANGE = { company: null, name: null, title: null, noticeAddress: null };
+
+const NO_CHANGE: NdaUpdate = {
+  purpose: null,
+  effectiveDate: null,
+  mndaTermKind: null,
+  mndaTermYears: null,
+  confidentialityKind: null,
+  confidentialityYears: null,
+  governingLaw: null,
+  jurisdiction: null,
+  modifications: null,
+  party1: NO_PARTY_CHANGE,
+  party2: NO_PARTY_CHANGE,
+};
+
+/** Makes the assistant answer the next message with this reply and these new values. */
+function assistantAnswers(reply: string, update: Partial<NdaUpdate>) {
+  const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+    Response.json({ reply, update: { ...NO_CHANGE, ...update } }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
 
 async function renderCreator() {
   render(
@@ -13,21 +42,24 @@ async function renderCreator() {
       <NdaCreator standardTerms={standardTerms} />
     </Suspense>,
   );
-  const form = await screen.findByRole("region", { name: "Key information" });
-  const coverPage = screen.getByRole("region", { name: "Cover Page" });
-  const terms = screen.getByRole("region", { name: "Standard Terms" });
+  const chat = within(await screen.findByRole("region", { name: "Assistant" }));
+  const user = userEvent.setup();
   return {
-    user: userEvent.setup(),
-    form: within(form),
-    coverPage: within(coverPage),
-    terms: within(terms),
+    chat,
+    coverPage: within(screen.getByRole("region", { name: "Cover Page" })),
+    terms: within(screen.getByRole("region", { name: "Standard Terms" })),
+    async say(message: string) {
+      await user.type(chat.getByLabelText("Your message"), message);
+      await user.click(chat.getByRole("button", { name: "Send" }));
+    },
   };
 }
 
 describe("NdaCreator", () => {
-  it("shows the Mutual NDA with the Common Paper defaults", async () => {
-    const { coverPage, terms } = await renderCreator();
+  it("shows the Mutual NDA with the Common Paper defaults, and greets the user", async () => {
+    const { chat, coverPage, terms } = await renderCreator();
 
+    expect(chat.getByText(/I'll help you prepare a Mutual NDA/)).toBeDefined();
     expect(
       coverPage.getByText(
         "Evaluating whether to enter into a business relationship with the other party.",
@@ -40,29 +72,45 @@ describe("NdaCreator", () => {
     expect(screen.getByRole("button", { name: "Download PDF" })).toBeDefined();
   });
 
-  it("updates the document as the key information is entered", async () => {
-    const { user, form, coverPage } = await renderCreator();
+  it("fills in the document from what the user tells the assistant", async () => {
+    const fetch = assistantAnswers("Noted. Who signs for each company?", {
+      governingLaw: "Delaware",
+      jurisdiction: "New Castle, DE",
+    });
+    const { chat, coverPage, say } = await renderCreator();
 
-    await user.type(form.getByLabelText("Governing Law"), "Delaware");
-    await user.type(form.getByLabelText("Jurisdiction"), "New Castle, DE");
+    await say("Delaware law, courts of New Castle, DE");
 
+    expect(await chat.findByText("Noted. Who signs for each company?")).toBeDefined();
+    expect(chat.getByText("Delaware law, courts of New Castle, DE")).toBeDefined();
+    expect(chat.getByLabelText<HTMLTextAreaElement>("Your message").value).toBe("");
     expect(coverPage.getByText("Delaware")).toBeDefined();
     expect(coverPage.getByText("New Castle, DE")).toBeDefined();
     expect(coverPage.queryByText("[State]")).toBeNull();
     expect(screen.getByText("All agreement terms are filled in.")).toBeDefined();
+
+    const [url, request] = fetch.mock.calls[0];
+    const sent = JSON.parse(request!.body as string);
+    expect(url).toBe("/api/chat");
+    expect(sent.messages.at(-1)).toEqual({
+      role: "user",
+      content: "Delaware law, courts of New Castle, DE",
+    });
+    expect(sent.values.governingLaw).toBe("");
   });
 
-  it("applies the selected term options", async () => {
-    const { user, form, coverPage } = await renderCreator();
+  it("applies the term options chosen in the conversation", async () => {
+    const { chat, coverPage, say } = await renderCreator();
 
-    const years = form.getByLabelText("MNDA Term in years");
-    await user.clear(years);
-    await user.type(years, "3");
+    assistantAnswers("Three years it is.", { mndaTermKind: "expires", mndaTermYears: 3 });
+    await say("Make it last three years");
+    await chat.findByText("Three years it is.");
     expect(coverPage.getByText("3 years")).toBeDefined();
 
-    await user.click(form.getByLabelText("Continues until terminated"));
+    assistantAnswers("It now runs until terminated.", { mndaTermKind: "untilTerminated" });
+    await say("Actually, no end date");
+    await chat.findByText("It now runs until terminated.");
     expect(coverPage.queryByText("3 years")).toBeNull();
-    expect(form.getByLabelText<HTMLInputElement>("MNDA Term in years").disabled).toBe(true);
 
     const [mndaTerm] = coverPage.getAllByRole("list");
     const [expires, untilTerminated] = within(mndaTerm).getAllByRole("listitem");
@@ -73,11 +121,14 @@ describe("NdaCreator", () => {
   });
 
   it("puts each party's details in the signature block", async () => {
-    const { user, form, coverPage } = await renderCreator();
+    assistantAnswers("Thanks!", {
+      party1: { ...NO_PARTY_CHANGE, company: "Acme Corp" },
+      party2: { ...NO_PARTY_CHANGE, company: "Globex LLC" },
+    });
+    const { chat, coverPage, say } = await renderCreator();
 
-    const [company1, company2] = form.getAllByLabelText("Company");
-    await user.type(company1, "Acme Corp");
-    await user.type(company2, "Globex LLC");
+    await say("It is between Acme Corp and Globex LLC");
+    await chat.findByText("Thanks!");
 
     const companyRow = within(coverPage.getByRole("row", { name: /^Company/ }));
     expect(companyRow.getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
@@ -86,23 +137,45 @@ describe("NdaCreator", () => {
     ]);
   });
 
-  it("blocks the download while the PDF could not show what was typed", async () => {
-    const { user, form } = await renderCreator();
+  it("blocks the download while the PDF could not show a value", async () => {
+    const { chat, say } = await renderCreator();
     const download = screen.getByRole<HTMLButtonElement>("button", { name: "Download PDF" });
     expect(download.disabled).toBe(false);
 
-    const [company] = form.getAllByLabelText("Company");
-    await user.type(company, "Łódź Sp. z o.o.");
+    assistantAnswers("Added.", { party1: { ...NO_PARTY_CHANGE, company: "Łódź Sp. z o.o." } });
+    await say("We are Łódź Sp. z o.o.");
+    await chat.findByText("Added.");
 
     expect(download.disabled).toBe(true);
     expect(screen.getByRole("alert").textContent).toBe(
       "The PDF cannot show these characters: Ł ź. Please replace them.",
     );
 
-    await user.clear(company);
-    await user.type(company, "Société Générale");
+    assistantAnswers("Changed.", { party1: { ...NO_PARTY_CHANGE, company: "Société Générale" } });
+    await say("Sorry, we are Société Générale");
+    await chat.findByText("Changed.");
+
     expect(download.disabled).toBe(false);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("hands the message back when the assistant cannot answer", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 500 })),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { chat, say } = await renderCreator();
+
+    await say("Delaware law");
+
+    expect((await chat.findByRole("alert")).textContent).toBe(
+      "The assistant could not answer. Please try again.",
+    );
+    expect(chat.getByLabelText<HTMLTextAreaElement>("Your message").value).toBe("Delaware law");
+    expect(
+      within(chat.getByRole("list", { name: "Conversation" })).getAllByRole("listitem"),
+    ).toHaveLength(1);
   });
 
   it("explains each defined term of the Standard Terms with its Cover Page value", async () => {

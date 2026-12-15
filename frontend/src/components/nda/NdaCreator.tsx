@@ -11,12 +11,13 @@ import {
 import { findUnsupportedCharacters } from "@/lib/nda/text";
 import type { StandardTerms } from "@/lib/nda/types";
 import { DownloadPdfButton } from "./DownloadPdfButton";
-import { NdaForm } from "./NdaForm";
+import { NdaChat } from "./NdaChat";
 import { NdaPreview } from "./NdaPreview";
 
 /**
- * The Mutual NDA creator: a form on the left and, on the right, the completed
- * agreement, which updates as the user types and can be downloaded as a PDF.
+ * The Mutual NDA creator: a chat with the AI assistant on the left and, on the
+ * right, the completed agreement, which updates as the assistant fills it in
+ * and can be downloaded as a PDF.
  *
  * Must be rendered inside a <Suspense> boundary: see `use(browser())` below.
  */
@@ -34,10 +35,10 @@ export function NdaCreator({ standardTerms }: { standardTerms: StandardTerms }) 
   return (
     <div className="grid min-h-0 flex-1 lg:grid-cols-[26rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <section
-        aria-label="Key information"
-        className="border-slate-200 bg-white p-6 lg:overflow-y-auto lg:border-r"
+        aria-label="Assistant"
+        className="h-[70dvh] border-slate-200 bg-white lg:h-auto lg:min-h-0 lg:border-r"
       >
-        <NdaForm values={values} onChange={setValues} />
+        <NdaChat values={values} onChange={setValues} />
       </section>
 
       <section aria-label="Your Mutual NDA" className="flex min-h-0 flex-col bg-slate-100">

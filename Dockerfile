@@ -13,7 +13,8 @@ FROM python:3.15-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /bin/uv
 WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock ./
-RUN uv sync --frozen --no-dev
+# Compiling to bytecode in the image keeps the startup of the server short.
+RUN uv sync --frozen --no-dev --compile-bytecode
 COPY backend/app/ ./app/
 COPY --from=frontend /app/frontend/out /app/frontend/out
 EXPOSE 8000

@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.chat import ChatReply, ChatRequest, reply_to
 from app.database import connect, reset_database
 
 FRONTEND_DIR = Path(__file__).parents[2] / "frontend" / "out"
@@ -27,6 +28,12 @@ def health() -> dict[str, str | int]:
     with closing(connect()) as connection:
         (users,) = connection.execute("SELECT COUNT(*) FROM users").fetchone()
     return {"status": "ok", "users": users}
+
+
+@app.post("/api/chat")
+def chat(request: ChatRequest) -> ChatReply:
+    """Continues the conversation that fills in the Mutual NDA."""
+    return reply_to(request)
 
 
 # Mounted last, so it only receives the requests that no API route matched.
