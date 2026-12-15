@@ -19,18 +19,18 @@ npm run dev
 
 Then open [http://localhost:3000](http://localhost:3000).
 
-| Command          | What it does                           |
-| ---------------- | -------------------------------------- |
-| `npm run dev`    | Starts the development server          |
-| `npm run build`  | Builds the app for production          |
-| `npm start`      | Serves the production build            |
-| `npm test`       | Runs the unit and component tests once |
-| `npm run lint`   | Checks the code with ESLint            |
-| `npm run format` | Formats the code with Prettier         |
+| Command          | What it does                             |
+| ---------------- | ---------------------------------------- |
+| `npm run dev`    | Starts the development server            |
+| `npm run build`  | Builds the app to static files in `out/` |
+| `npm test`       | Runs the unit and component tests once   |
+| `npm run lint`   | Checks the code with ESLint              |
+| `npm run format` | Formats the code with Prettier           |
 
 ## How it works
 
-Everything runs in the browser; there is no backend and nothing the user types leaves their device.
+The NDA Creator runs entirely in the browser: nothing the user types leaves their device. The app is
+built to static files, which the [backend](../README.md) serves in production.
 
 ```text
 form values ──► buildNdaDocument() ──► NdaDocument ──┬─► NdaPreview  (HTML, on screen)

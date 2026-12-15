@@ -1,4 +1,5 @@
 # Prelegal
+
 Platform for drafting common legal agreements.
 
 ## Status
@@ -7,16 +8,50 @@ Platform for drafting common legal agreements.
 
 ## What's here
 
-- [`frontend/`](frontend/README.md): the web application. Its first feature is the Mutual NDA
-  Creator: fill in a form, preview the completed agreement, and download it as a PDF.
+- [`frontend/`](frontend/README.md): the web application, built with Next.js to static files. Its
+  first feature is the Mutual NDA Creator: fill in a form, preview the completed agreement, and
+  download it as a PDF.
+- [`backend/`](backend/): the API, built with FastAPI. It also serves the built frontend, and
+  keeps a temporary SQLite database that is recreated each time the server starts.
+- [`scripts/`](scripts/): scripts to start and stop the application.
 - [`templates/`](templates/): legal agreement templates from [Common Paper](https://commonpaper.com),
   under CC BY 4.0 (see [`templates/LICENSE.txt`](templates/LICENSE.txt)).
 - [`catalog.json`](catalog.json): the name, description and file name of each template.
 
-To run the application:
+## Running the application
+
+Requires [Docker](https://www.docker.com). The frontend and the backend run together in one
+container.
+
+|       | Windows (PowerShell) | Mac and Linux      |
+| ----- | -------------------- | ------------------ |
+| Start | `scripts\start.ps1`  | `scripts/start.sh` |
+| Stop  | `scripts\stop.ps1`   | `scripts/stop.sh`  |
+
+Then open [http://localhost:8000](http://localhost:8000). To use another port, pass it to the start
+script: `scripts\start.ps1 -Port 8010` or `scripts/start.sh 8010`.
+
+Stopping the application discards its database.
+
+## Developing
+
+Each part can also be run on its own, without Docker:
 
 ```bash
+# Frontend, with live reload, at http://localhost:3000 (requires Node.js)
 cd frontend
 npm install
 npm run dev
+
+# Backend, at http://localhost:8000 (requires uv)
+cd backend
+uv run uvicorn app.main:app --reload
+```
+
+The backend serves the frontend from `frontend/out/` when that directory exists; `npm run build`
+creates it.
+
+```bash
+cd frontend && npm test       # frontend tests
+cd backend && uv run pytest   # backend tests
 ```
