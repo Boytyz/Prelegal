@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // The app is built to static files in `out/`, which the backend serves.
+  output: "export",
   turbopack: {
     rules: {
       "*.css": {
